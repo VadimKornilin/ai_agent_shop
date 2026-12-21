@@ -1,0 +1,17 @@
+services:
+  chat:
+    build: .
+    ports: ["127.0.0.1:8501:8501"]
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      MAX_STEPS: ${MAX_STEPS:-6}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    volumes:
+      - database:/project/data
+      - logs:/project/artifacts
+volumes:
+  database:
+  logs:
