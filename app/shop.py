@@ -69,6 +69,8 @@ def confirm(db, email, pending):
 
 def search(query):
     words = {w[:5] for w in re.findall(r"\w+", query.lower()) if len(w) >= 3}
+    if words & {"зачис", "денег", "деньг", "верну"}:
+        words.add("возвр")
     hits = []
     for file in ("rules.md", "courses.md"):
         for section in (ROOT / file).read_text(encoding="utf8").split("\n## ")[1:]:
