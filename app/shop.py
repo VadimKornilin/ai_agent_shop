@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[1] / "shop"
 def connect(path=":memory:"):
     db = sqlite3.connect(path, check_same_thread=False)
     db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys=ON")
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='orders'").fetchone():
         db.executescript((ROOT / "shop.sql").read_text(encoding="utf8"))
+    db.execute("PRAGMA foreign_keys=ON")
     return db
 
 

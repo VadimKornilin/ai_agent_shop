@@ -2,6 +2,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import time
 import urllib.request
 from pathlib import Path
@@ -45,6 +46,15 @@ NUMBER = re.compile(r"\bA-\d+\b", re.I)
 
 def model(messages):
     body = json.dumps(dict(**SETTINGS, messages=messages, tools=TOOLS)).encode()
+    # В WSL с NAT localhost Windows доступен через штатный curl.exe.
+    if URL == "wsl":
+        result = subprocess.run(
+            ["/mnt/c/Windows/System32/curl.exe", "-fsS", "--max-time", "120",
+             "-H", "Content-Type: application/json", "--data-binary", "@-",
+             "http://127.0.0.1:11434/api/chat"], input=body, capture_output=True)
+        if result.returncode:
+            raise OSError(result.stderr.decode(errors="replace"))
+        return json.loads(result.stdout)
     request = urllib.request.Request(URL + "/api/chat", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=120) as response:
         return json.load(response)
