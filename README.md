@@ -4,8 +4,9 @@
 
 ## Запуск с чистого клона
 
-Нужны Ubuntu под WSL2, Docker Engine, Docker Compose v2.30 или новее,
-NVIDIA GPU с рабочим драйвером и NVIDIA Container Toolkit, настроенный для Docker.
+Нужны Linux (например, Ubuntu под WSL2), Docker Engine, Docker Compose v2.30
+или новее, NVIDIA GPU с рабочим драйвером и NVIDIA Container Toolkit,
+настроенный для Docker. Ollama и Python входят в образы.
 При первом запуске нужен интернет для сборки и скачивания модели. Веса
 `qwen3:8b` занимают около 5,2 ГБ, также понадобится место для образов и данных.
 
@@ -20,15 +21,16 @@ Compose запускает Ollama с доступом к NVIDIA GPU. Ollama ск
 подтвердит доступность модели. При следующем запуске используются веса из тома.
 Чат и eval обращаются к `http://ollama:11434` внутри сети Compose.
 Следить за загрузкой можно через `docker compose logs -f ollama`.
+Первый запуск может занять несколько минут. В выводе `docker compose ps`
+дождитесь состояния `healthy` у Ollama и `Up` у чата.
 
 Откройте [чат](http://127.0.0.1:8501). Пример запроса — «anna.belova@example.com Верни деньги за A-107». Проверьте сумму 7920 ₽ и нажмите «Подтвердить» или «Отменить». «Новый диалог» очищает историю и адрес. Изменения в базе сохраняются.
 
 ## Проверки и оценка
 
 ```bash
-docker compose run --rm chat python -m pytest -q -p no:cacheprovider
-docker compose run --rm chat python -m eval.run --smoke
-docker compose run --rm chat python -m eval.run
+docker compose exec -T chat python -m pytest -q -p no:cacheprovider
+docker compose exec -T chat python -m eval.run --smoke
 docker compose exec ollama ollama ps
 ```
 
@@ -37,6 +39,12 @@ docker compose exec ollama ollama ps
 частичную выгрузку на GPU. Команда `nvidia-smi` в Ubuntu показывает
 память и загрузку GPU во время генерации. Если список моделей пуст,
 повторите запрос и проверьте его снова.
+
+Полный eval запускается в уже поднятом стеке той же командой без `--smoke`.
+
+```bash
+docker compose exec -T chat python -m eval.run
+```
 
 Eval использует отдельную БД в памяти для каждого сценария. Повторный запуск
 заменяет файлы результатов в томе `logs`. Если нужны обе версии, скопируйте
